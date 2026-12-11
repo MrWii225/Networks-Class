@@ -1,5 +1,5 @@
 # Zachary Smith
-# Lab 1, CSC 4303
+# Lab 1 - UDP Client, CSC 4303
 
 # Create
 from socket import * # allows us to create sockets in the program
