@@ -1,22 +1,34 @@
 # Zachary Smith
 # Lab 1 TCP Client, CSC4303
 
+# Create
 from socket import *
 
-serverName = 'serverName'
-serverPort = 3409
+serverName = 'localhost'
+serverPort = 3409 # last 4 of my SID
 
+# AF_INET -> IPv4, SOCK_STREAM -> TCP
 clientSocket = socket(AF_INET, SOCK_STREAM)
 
-clientSocket .connect((serverName, serverPort))
+# Connect 
+clientSocket.connect((serverName, serverPort)) # connects using the serverName and the port
 
-sentence = input("Input lowercase sentence: ")
+while True:
+    # Prepare Packet
+    sentence = input("Input lowercase sentence: ")
+    
+    # Send 
+    clientSocket.send(sentence.encode()) # sends the sentence to the server as bytes
 
-clientSocket.send(sentence.encode())
+    # Receive 
+    modifiedSentence = clientSocket.recv(1024) # receives the modified sentence from the server with a buffer of 1024 bytes
 
-modifiedSentence = clientSocket.recv(1024)
+    print(f"From Server: {modifiedSentence.decode()}") 
+    
+    if (sentence == "quit"):
+        break
 
-print(f"From Server: {modifiedSentence.decode()}")
 
-clientSocket.close()
+# Close
+clientSocket.close() # closes the socket 
 
