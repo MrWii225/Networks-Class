@@ -15,7 +15,7 @@ clientSocket.connect((serverName, serverPort)) # connects using the serverName a
 
 while True:
     # Prepare Packet
-    sentence = input("Input lowercase sentence: ")
+    sentence = input("Input sentence: ")
     opCode = input("Input Code (0 - lower, 1 - upper, 2 - reverse): ")
     typeCode = 0
     lengthCode = len(sentence)
