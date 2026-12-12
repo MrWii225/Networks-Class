@@ -22,13 +22,21 @@ connectionSocket, addr = serverSocket.accept() # creates a new socket for the cl
 
 while True:
     # Receive
-    sentence = connectionSocket.recv(1024).decode() # receives the packet from the client and decodes it 
+    packet = connectionSocket.recv(1024).decode() # receives the packet from the client and decodes it 
+    # Parsing the packet header
+    typeCode = packet[0] # 1st byte
+    opCode = packet[1] # 2nd byte
+    length = int.from_bytes(packet[2:6]) # 3rd - 5th byte
+    sentence = packet[6: 6 + length].decode() # the actual sentence
+    
     print(f"From Client: {sentence}")
     if (sentence == "quit"):
         sentence = "Goodbye!"
         connectionSocket.send(sentence.encode())
         break
     # Prepare Packet 
+    typeCode = 1 # responding
+    
     capitalizedSentence = sentence.upper() # upper cases the string
     # Send
     connectionSocket.send(capitalizedSentence.encode()) # sends the capitalized sentence as bytes
