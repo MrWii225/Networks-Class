@@ -22,25 +22,44 @@ connectionSocket, addr = serverSocket.accept() # creates a new socket for the cl
 
 while True:
     # Receive
-    packet = connectionSocket.recv(1024).decode() # receives the packet from the client and decodes it 
+    packet = connectionSocket.recv(1024) # receives the packet from the client, since we'll only be sending smaller stuff, 1024 is enough to guarantee the whole thing makes it through 
     # Parsing the packet header
     typeCode = packet[0] # 1st byte
     opCode = packet[1] # 2nd byte
     length = int.from_bytes(packet[2:6]) # 3rd - 5th byte
     sentence = packet[6: 6 + length].decode() # the actual sentence
     
-    print(f"From Client: {sentence}")
     if (sentence == "quit"):
         sentence = "Goodbye!"
         connectionSocket.send(sentence.encode())
         break
+
     # Prepare Packet 
     typeCode = 1 # responding
+
+    try: # try-except will only send an error response when an exception is raised 
+        print(f"From Client: {sentence}")
+        if opCode == 0:
+            response = sentence.lower() # lowercase
+        elif opCode == 1:
+            response = sentence.upper() # uppercase
+        elif opCode == 2:
+            response = sentence[::-1] # reverse
+        else:
+            raise ValueError(f"Unknown operation: {opCode}") # raises an error to send back to the client 
+        responseCode = 20 # looks good
+
+    except Exception as e:
+        responseCode = 30 # error 
+        response = str(e) # payload will be the error string
+
+    lengthCode = len(response)
+    header = typeCode.to_bytes(1, 'big') + responseCode.to_bytes(1, 'big') + lengthCode.to_bytes(4, 'big')
+    packet = header + response.encode()
     
-    capitalizedSentence = sentence.upper() # upper cases the string
     # Send
-    connectionSocket.send(capitalizedSentence.encode()) # sends the capitalized sentence as bytes
+    connectionSocket.send(packet) # sends the packet back to client
 
 
 # Close
-connectionSocket.close() # closes the connection socket, not the server socket so the server socket can still listen
+connectionSocket.close() # closes the connection socket
