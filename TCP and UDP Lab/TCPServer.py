@@ -18,7 +18,7 @@ serverSocket.listen(1) # listen for connection requests, max 1 queued connection
 print("The server is ready to receive")
 
 # Accept
-connectionSocket, addr = serverSocket.accept() # creates a new socket for the client, stores the return address
+connectionSocket, addr = serverSocket.accept() # creates a new socket for the client, stores the return address, handshake
 
 while True:
     # Receive
@@ -27,7 +27,7 @@ while True:
     typeCode = packet[0] # 1st byte
     opCode = packet[1] # 2nd byte
     length = int.from_bytes(packet[2:6]) # 3rd - 5th byte
-    sentence = packet[6: 6 + length].decode() # the actual sentence
+    sentence = packet[6: len(packet)].decode() # the actual sentence
     
     if (sentence == "quit"):
         sentence = "Goodbye!"
